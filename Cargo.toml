@@ -15,6 +15,7 @@ pallet-account-profile = { git = "https://github.com/acuity-network/pallet-conte
 pallet-balances = { git = "https://github.com/paritytech/polkadot-sdk.git", tag = "polkadot-stable2603", default-features = false }
 pallet-content = { git = "https://github.com/acuity-network/pallet-content", branch = "polkadot-stable2603", default-features = false }
 pallet-content-reactions = { git = "https://github.com/acuity-network/pallet-content", branch = "polkadot-stable2603", default-features = false }
+pallet-acuity-trusted-accounts = { git = "https://github.com/acuity-network/acuity-trusted-accounts-pallet", tag = "polkadot-stable2603", default-features = false }
 pallet-utility = { git = "https://github.com/paritytech/polkadot-sdk.git", tag = "polkadot-stable2603", default-features = false }
 polkadot-sdk = { git = "https://github.com/paritytech/polkadot-sdk.git", tag = "polkadot-stable2603", default-features = false, features = [
     "runtime",
@@ -44,6 +45,7 @@ default = ["std"]
 runtime-benchmarks = [
     "pallet-account-content/runtime-benchmarks",
     "pallet-account-profile/runtime-benchmarks",
+    "pallet-acuity-trusted-accounts/runtime-benchmarks",
     "pallet-content/runtime-benchmarks",
     "pallet-content-reactions/runtime-benchmarks",
     "polkadot-sdk/runtime-benchmarks",
@@ -54,6 +56,7 @@ std = [
     "frame-system/std",
     "pallet-account-content/std",
     "pallet-account-profile/std",
+    "pallet-acuity-trusted-accounts/std",
     "pallet-balances/std",
     "pallet-content/std",
     "pallet-content-reactions/std",

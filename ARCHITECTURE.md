@@ -44,7 +44,7 @@ kusama-forum-runtime/
 
 ## Pallet Architecture
 
-The runtime wires together 12 pallets in `src/lib.rs` via the `#[frame_construct_runtime]` macro:
+The runtime wires together 13 pallets in `src/lib.rs` via the `#[frame_construct_runtime]` macro:
 
 | Index | Pallet | Source | Responsibility |
 |---|---|---|---|
@@ -60,6 +60,7 @@ The runtime wires together 12 pallets in `src/lib.rs` via the `#[frame_construct
 | 9 | `AccountProfile` | kusama-forum-network/pallet-content | Sets an account's profile to a content item |
 | 10 | `ContentReactions` | kusama-forum-network/pallet-content | Emoji reactions on content items (per revision) |
 | 11 | `Utility` | polkadot-sdk | Batch/union dispatch of calls |
+| 12 | `TrustedAccounts` | acuity-network/pallet-acuity-trusted-accounts | Per-account trusted-account graph with direct and one-hop trust queries |
 
 ### Cross-Pallet Dependencies
 
@@ -93,6 +94,7 @@ Balances ←── TransactionPayment (FungibleAdapter for fees)
 | `MaxMentions` | 256 | Content item mentions |
 | `MaxItemsPerAccount` | 1024 | Account content item limit |
 | `MaxEmojis` | 16 | Reaction emoji limit per user per (item, revision) |
+| `MaxTrustedAccounts` | 256 | Maximum trusted accounts per account |
 | `ExistentialDeposit` | 1 | Balances minimum |
 
 ### Fee Model (dev)
@@ -160,6 +162,14 @@ Implemented in `impl_runtime_apis!`:
 3. Maximum `MaxEmojis` (16) emojis per account per (item, revision)
 4. `ContentReactions::remove_reaction` removes a specific emoji
 
+### Trusted Accounts
+
+1. `TrustedAccounts::trust_account(origin, account)` adds a direct trust edge from the signer to `account`
+2. Trusting self and duplicate trust edges are rejected
+3. Maximum `MaxTrustedAccounts` (256) trusted accounts per account
+4. `TrustedAccounts::untrust_account` removes a trust edge in O(1) using swap-remove style list compaction
+5. Runtime helpers expose direct trust checks (`is_trusted`) and one-hop deep trust checks (`is_trusted_only_deep`, `is_trusted_deep`)
+
 ## Build System
 
 ### Build Process
@@ -216,3 +226,4 @@ Integration tests in `src/lib.rs` cover:
 14. **Content reactions error paths** — nonexistent item/revision, invalid emoji, duplicate no-op, remove absent, retracted item
 15. **Utility batch** — batch dispatch of multiple calls
 16. **Account balance tracking** — free balance updates after transfers
+17. **Trusted accounts integration** — trust/untrust dispatch and runtime event wiring

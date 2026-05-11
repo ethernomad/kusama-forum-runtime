@@ -154,6 +154,9 @@ mod runtime {
 
     #[runtime::pallet_index(11)]
     pub type Utility = pallet_utility::Pallet<Runtime>;
+
+    #[runtime::pallet_index(12)]
+    pub type TrustedAccounts = pallet_acuity_trusted_accounts::Pallet<Runtime>;
 }
 
 parameter_types! {
@@ -164,6 +167,7 @@ parameter_types! {
     pub const MaxMentions: u32 = 256;
     pub const MaxItemsPerAccount: u32 = 1024;
     pub const MaxEmojis: u32 = 16;
+    pub const MaxTrustedAccounts: u32 = 256;
 }
 
 #[derive_impl(frame_system::config_preludes::SolochainDefaultConfig)]
@@ -241,6 +245,11 @@ impl pallet_utility::Config for Runtime {
     type WeightInfo = ();
 }
 
+impl pallet_acuity_trusted_accounts::Config for Runtime {
+    type MaxTrustedAccounts = MaxTrustedAccounts;
+    type WeightInfo = pallet_acuity_trusted_accounts::weights::SubstrateWeight<Runtime>;
+}
+
 #[cfg(feature = "runtime-benchmarks")]
 impl frame_system_benchmarking::Config for Runtime {}
 
@@ -259,6 +268,7 @@ mod benches {
         [frame_system, SystemBench::<Runtime>]
         [pallet_account_content, AccountContent]
         [pallet_account_profile, AccountProfile]
+        [pallet_acuity_trusted_accounts, TrustedAccounts]
         [pallet_balances, Balances]
         [pallet_content, Content]
         [pallet_content_reactions, ContentReactions]
@@ -615,6 +625,7 @@ mod tests {
         assert_eq!(MaxMentions::get(), 256);
         assert_eq!(MaxItemsPerAccount::get(), 1024);
         assert_eq!(MaxEmojis::get(), 16);
+        assert_eq!(MaxTrustedAccounts::get(), 256);
     }
 
     #[test]
@@ -712,6 +723,28 @@ mod tests {
                 ),
                 pallet_content::Error::<Runtime>::ItemRetracted
             );
+        });
+    }
+
+    #[test]
+    fn trusted_accounts_pallet_is_wired_into_runtime() {
+        new_test_ext().execute_with(|| {
+            assert_ok!(TrustedAccounts::trust_account(
+                RuntimeOrigin::signed(alice()),
+                bob(),
+            ));
+            assert!(TrustedAccounts::is_trusted(alice(), bob()));
+
+            System::assert_has_event(
+                pallet_acuity_trusted_accounts::Event::<Runtime>::AccountTrusted(alice(), bob())
+                    .into(),
+            );
+
+            assert_ok!(TrustedAccounts::untrust_account(
+                RuntimeOrigin::signed(alice()),
+                bob(),
+            ));
+            assert!(!TrustedAccounts::is_trusted(alice(), bob()));
         });
     }
 
